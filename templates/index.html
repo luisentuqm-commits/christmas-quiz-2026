@@ -1,118 +1,728 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Wed Dec  9 23:21:53 2026
-
-@author: llanesmo
-"""
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Christmas Quiz 2026</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 30px;
-            background: #101827;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Quiz 2026</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 
-        h1 {
-            font-size: 48px;
-            color: #f5c542;
-            margin-bottom: 10px;
-        }
+<style>
+:root {
+    --gold: #f5c542;
+    --background: #101827;
+    --panel: #1e293b;
+    --muted: #94a3b8;
+}
 
-        .subtitle {
-            font-size: 22px;
-            color: #cbd5e1;
-        }
+* { box-sizing: border-box; }
 
-        .status {
-            margin: 40px auto;
-            padding: 25px;
-            max-width: 600px;
-            background: #1e293b;
-            border-radius: 15px;
-            font-size: 24px;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 18px 22px 190px;
+    background: var(--background);
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+}
 
-        .teams {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            max-width: 1000px;
-            margin: 40px auto;
-        }
+h1 {
+    color: var(--gold);
+    font-size: clamp(25px, 3vw, 38px);
+    margin: 5px 0 12px;
+}
 
-        .team {
-            background: #263449;
-            padding: 25px;
-            border-radius: 12px;
-            font-size: 22px;
-        }
+.top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    min-height: 90px;
+}
 
-        .points {
-            color: #f5c542;
-            font-size: 30px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-    </style>
+.panel {
+    background: var(--panel);
+    padding: 15px 20px;
+    border-radius: 14px;
+    margin: 8px auto;
+}
+
+#qrPanel {
+    transition: opacity 0.5s ease;
+}
+
+#qrCode {
+    width: 112px;
+    height: 112px;
+    background: white;
+    padding: 5px;
+}
+
+#joinUrl {
+    font-size: 12px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+}
+
+#hostPanel {
+    min-width: 270px;
+}
+
+#status {
+    margin: 5px 0 8px;
+    font-size: clamp(17px, 2vw, 23px);
+}
+
+#timerBox {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 50;
+    min-width: 150px;
+    padding: 14px 20px;
+    background: #263449;
+    border: 1px solid #475569;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.25);
+}
+
+#timerLabel {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1.7px;
+    font-weight: bold;
+}
+
+#timer {
+    display: block;
+    color: var(--gold);
+    font-size: 44px;
+    line-height: 1.1;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+#result {
+    font-size: clamp(16px, 1.8vw, 23px);
+    font-weight: bold;
+    min-height: 28px;
+    color: var(--gold);
+    margin: 8px 0;
+}
+
+#questionPanel {
+    width: min(1050px, 90vw);
+    margin: 12px auto 25px;
+    padding: clamp(18px, 3vw, 32px);
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.24);
+}
+
+#questionCategory {
+    color: var(--gold);
+    font-size: clamp(17px, 2vw, 24px);
+    margin: 0 0 7px;
+}
+
+#questionPoints {
+    color: #cbd5e1;
+    font-size: clamp(14px, 1.5vw, 18px);
+    margin: 0;
+}
+
+#questionText {
+    font-size: clamp(23px, 3vw, 36px);
+    line-height: 1.25;
+    margin: 24px auto;
+    max-width: 900px;
+    font-weight: bold;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.option {
+    background: #334155;
+    color: white;
+    border: 2px solid #64748b;
+    padding: 18px 20px;
+    border-radius: 12px;
+    font-size: clamp(17px, 2vw, 23px);
+    min-height: 68px;
+    transition: background 0.3s, transform 0.3s;
+}
+
+.option.correct {
+    background: #15803d;
+    border: 3px solid #4ade80;
+    color: white;
+    transform: scale(1.025);
+}
+
+.option.wrong {
+    background: #b91c1c;
+    border: 3px solid #f87171;
+    color: white;
+}
+
+.option:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+button {
+    cursor: pointer;
+    padding: 12px 19px;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 5px;
+    background: var(--gold);
+    color: #101827;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: .75;
+}
+
+#nextButton {
+    margin: 0 auto 20px;
+    font-size: 17px;
+    padding: 14px 24px;
+}
+
+#scoreboardDock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 12px 22px 15px;
+    background: rgba(8, 15, 28, .97);
+    border-top: 2px solid #334155;
+    box-shadow: 0 -8px 25px rgba(0,0,0,.3);
+}
+
+#scoreboardTitle {
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin: 0 0 10px;
+}
+
+#scoreboard {
+    width: min(1250px, 100%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 18px;
+}
+
+.score-row {
+    display: grid;
+    grid-template-columns: minmax(75px, 130px) minmax(60px, 1fr) 65px;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    background: #172235;
+    border: 1px solid #29384e;
+    border-radius: 9px;
+    padding: 8px 10px;
+}
+
+.score-team-name {
+    text-align: left;
+    font-size: 14px;
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.score-track {
+    height: 13px;
+    width: 100%;
+    background: #334155;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    transition: width .55s ease;
+}
+
+.score-number {
+    text-align: right;
+    font-size: 17px;
+    font-weight: bold;
+    color: white;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#fireworks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    display: none;
+    z-index: 1000;
+}
+
+.firework {
+    position: absolute;
+    font-size: 42px;
+    animation: explode 1.5s ease-out forwards;
+}
+
+@keyframes explode {
+    0% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+    30% { transform: scale(1.5) rotate(30deg); opacity: 1; }
+    100% { transform: scale(0.5) rotate(90deg); opacity: 0; }
+}
+
+@media (max-width: 800px) {
+    body { padding: 12px 12px 250px; }
+    #timerBox { top: 10px; right: 10px; min-width: 105px; padding: 9px 13px; }
+    #timer { font-size: 32px; }
+    #timerLabel { font-size: 10px; }
+    h1 { padding-right: 80px; }
+    .top { justify-content: flex-start; }
+    #scoreboardDock { padding: 9px 10px 12px; }
+    #scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .score-row { grid-template-columns: minmax(55px, 95px) minmax(35px, 1fr) 52px; gap: 6px; padding: 7px; }
+    .score-team-name { font-size: 12px; }
+    .score-number { font-size: 14px; }
+    .score-track { height: 10px; }
+}
+
+@media (max-width: 520px) {
+    .options { grid-template-columns: 1fr; }
+    #questionText { margin: 16px auto; }
+    #scoreboard { grid-template-columns: 1fr; }
+    body { padding-bottom: 390px; }
+    .top { flex-direction: column; }
+    #qrPanel { padding: 10px; }
+    #qrCode { width: 80px; height: 80px; }
+}
+</style>
 </head>
 
 <body>
 
-    <h1>🎄 CHRISTMAS QUIZ 2026 🎄</h1>
+<div id="fireworks"></div>
 
-    <p class="subtitle">
-        Welcome! Get ready to test your knowledge.
-    </p>
+<div id="timerBox">
+    <span id="timerLabel">TIME LEFT</span>
+    <span id="timer">--</span>
+</div>
 
-    <div class="status">
-        Waiting for teams to join...
+<h1>🎄 CHRISTMAS QUIZ 2026 🎄</h1>
+
+<div class="top">
+    <div class="panel" id="qrPanel">
+        <h2>SCAN TO JOIN</h2>
+        <img id="qrCode" alt="QR code">
+        <p id="joinUrl"></p>
     </div>
 
-    <h2>TEAM SCOREBOARD</h2>
+    <div class="panel" id="hostPanel">
+        <h2 id="status">Waiting for teams...</h2>
+        <button id="startButton" onclick="startGame()">START GAME</button>
+        <p id="result"></p>
+    </div>
+</div>
 
-    <div class="teams">
-
-        <div class="team">
-            Team Alpha
-            <div class="points">0 pts</div>
-        </div>
-
-        <div class="team">
-            Team Bravo
-            <div class="points">0 pts</div>
-        </div>
-
-        <div class="team">
-            Team Charlie
-            <div class="points">0 pts</div>
-        </div>
-
-        <div class="team">
-            Team Delta
-            <div class="points">0 pts</div>
-        </div>
-
-        <div class="team">
-            Team Echo
-            <div class="points">0 pts</div>
-        </div>
-
-        <div class="team">
-            Team Foxtrot
-            <div class="points">0 pts</div>
-        </div>
-
+<main>
+    <div class="panel" id="questionPanel" style="display:none">
+        <h2 id="questionCategory"></h2>
+        <h3 id="questionPoints"></h3>
+        <p id="questionText"></p>
+        <div class="options" id="options"></div>
+        <p>Click the option selected by the team answering aloud.</p>
     </div>
 
+    <button id="nextButton" onclick="nextTurn()" style="display:none">
+        NEXT TEAM'S TURN
+    </button>
+</main>
+
+<!-- Persistent scoreboard at the bottom of the projector screen -->
+<section id="scoreboardDock">
+    <h2 id="scoreboardTitle">TEAM SCOREBOARD</h2>
+    <div id="scoreboard">
+        <div style="color:#94a3b8; grid-column:1/-1;">Teams will appear here when they join.</div>
+    </div>
+</section>
+
+<script>
+const socket = io();
+
+let currentState = null;
+let currentHostQuestion = null;
+let audioContext = null;
+
+const teamColors = [
+    "#38bdf8", // blue
+    "#fb7185", // pink/red
+    "#4ade80", // green
+    "#c084fc", // purple
+    "#fbbf24", // yellow
+    "#fb923c"  // orange
+];
+
+
+// QR CODE
+
+async function loadQR() {
+    try {
+        const response = await fetch("/qr");
+        const data = await response.json();
+
+        document.getElementById("qrCode").src = data.qr;
+        document.getElementById("joinUrl").textContent = data.url;
+    } catch (error) {
+        document.getElementById("joinUrl").textContent = "QR code unavailable";
+    }
+}
+
+loadQR();
+socket.emit("host_connect");
+
+
+// START GAME
+
+function startGame() {
+    socket.emit("host_start");
+    document.getElementById("startButton").style.display = "none";
+}
+
+
+// NEXT TURN
+
+function nextTurn() {
+    socket.emit("host_next_turn");
+    document.getElementById("nextButton").style.display = "none";
+    document.getElementById("result").textContent = "";
+}
+
+
+// SOUND ENGINE
+
+function getAudioContext() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    return audioContext;
+}
+
+function playCorrectSound() {
+    const ctx = getAudioContext();
+    const notes = [523, 659, 784, 1047];
+
+    notes.forEach((frequency, index) => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + index * 0.13);
+        gain.gain.exponentialRampToValueAtTime(
+            0.18, ctx.currentTime + index * 0.13 + 0.03
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.001, ctx.currentTime + index * 0.13 + 0.25
+        );
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.start(ctx.currentTime + index * 0.13);
+        oscillator.stop(ctx.currentTime + index * 0.13 + 0.27);
+    });
+}
+
+function playWrongSound() {
+    const ctx = getAudioContext();
+
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = "sawtooth";
+    oscillator.frequency.setValueAtTime(180, ctx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(
+        65, ctx.currentTime + 0.35
+    );
+
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.42);
+}
+
+
+// FIREWORKS
+
+function showFireworks() {
+    const container = document.getElementById("fireworks");
+    container.innerHTML = "";
+    container.style.display = "block";
+
+    const symbols = ["🎆", "🎇", "✨", "🎉"];
+
+    for (let i = 0; i < 18; i++) {
+        const particle = document.createElement("span");
+
+        particle.className = "firework";
+        particle.textContent = symbols[i % symbols.length];
+
+        particle.style.left = (5 + Math.random() * 90) + "%";
+        particle.style.top = (5 + Math.random() * 75) + "%";
+        particle.style.animationDelay = (Math.random() * 0.5) + "s";
+
+        container.appendChild(particle);
+    }
+
+    setTimeout(() => {
+        container.style.display = "none";
+        container.innerHTML = "";
+    }, 2300);
+}
+
+
+// SCOREBOARD: always visible and updated on every game_state event
+
+function renderScoreboard(teams) {
+    const scoreboard = document.getElementById("scoreboard");
+    scoreboard.innerHTML = "";
+
+    if (!teams || teams.length === 0) {
+        scoreboard.innerHTML =
+            '<div style="color:#94a3b8; grid-column:1/-1;">Waiting for teams to join...</div>';
+        return;
+    }
+
+    const highestScore = Math.max(0, ...teams.map(team => Number(team.score) || 0));
+
+    teams.forEach((team, index) => {
+        const score = Number(team.score) || 0;
+        const percentage = highestScore > 0
+            ? (score / highestScore) * 100
+            : 0;
+
+        const row = document.createElement("div");
+        row.className = "score-row";
+
+        const name = document.createElement("div");
+        name.className = "score-team-name";
+        name.textContent = team.name;
+        name.title = team.name;
+
+        const track = document.createElement("div");
+        track.className = "score-track";
+
+        const fill = document.createElement("div");
+        fill.className = "score-fill";
+        fill.style.width = percentage + "%";
+        fill.style.backgroundColor = teamColors[index % teamColors.length];
+
+        track.appendChild(fill);
+
+        const number = document.createElement("div");
+        number.className = "score-number";
+        number.textContent = score + " pts";
+
+        row.appendChild(name);
+        row.appendChild(track);
+        row.appendChild(number);
+
+        scoreboard.appendChild(row);
+    });
+}
+
+
+// GAME STATE
+
+socket.on("game_state", state => {
+    currentState = state;
+
+    const qrPanel = document.getElementById("qrPanel");
+    const status = document.getElementById("status");
+    const questionPanel = document.getElementById("questionPanel");
+    const nextButton = document.getElementById("nextButton");
+
+    // QR code disappears once the game starts
+    qrPanel.style.display = state.game_started ? "none" : "block";
+
+    // Update the bottom scoreboard continuously
+    renderScoreboard(state.teams);
+
+    // Timer stays in the top-right corner
+    document.getElementById("timer").textContent =
+        state.time_left > 0 ? state.time_left : "--";
+
+    // STATUS
+
+    if (state.phase === "waiting") {
+        status.textContent = "Waiting for teams...";
+    }
+
+    if (state.phase === "selecting") {
+        status.textContent = state.active_team + " is choosing a question.";
+        questionPanel.style.display = "none";
+        nextButton.style.display = "none";
+    }
+
+    if (state.phase === "answering") {
+        status.textContent = state.active_team + " is answering!";
+        questionPanel.style.display = "block";
+        nextButton.style.display = "none";
+    }
+
+    if (state.phase === "steal") {
+        status.textContent = state.steal_round === 2
+            ? "FINAL STEAL AVAILABLE!"
+            : "STEAL AVAILABLE!";
+
+        questionPanel.style.display = "block";
+        nextButton.style.display = "none";
+    }
+
+    if (state.phase === "steal_answering") {
+        status.textContent = state.stealing_team +
+            (state.steal_round === 2
+                ? " is attempting the FINAL steal!"
+                : " is attempting a steal!");
+
+        questionPanel.style.display = "block";
+        nextButton.style.display = "none";
+
+        // Host can judge the stealing team's oral answer
+        document.querySelectorAll(".option").forEach(button => {
+            button.disabled = false;
+            button.classList.remove("correct", "wrong");
+        });
+    }
+
+    if (state.phase === "between_turns") {
+        status.textContent = "Question completed.";
+        questionPanel.style.display = "block";
+        nextButton.style.display = "inline-block";
+    }
+
+    if (state.phase === "finished") {
+        status.textContent = "🏆 GAME OVER! 🏆";
+        questionPanel.style.display = "none";
+        nextButton.style.display = "none";
+    }
+});
+
+
+// SHOW QUESTION
+
+socket.on("host_question", question => {
+    currentHostQuestion = question;
+
+    const questionPanel = document.getElementById("questionPanel");
+    questionPanel.style.display = "block";
+
+    document.getElementById("questionCategory").textContent = question.category;
+    document.getElementById("questionPoints").textContent =
+        question.points + " POINTS";
+    document.getElementById("questionText").textContent = question.q;
+    document.getElementById("result").textContent = "";
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    question.options.forEach((answer, index) => {
+        const letter = ["A", "B", "C", "D"][index];
+
+        const button = document.createElement("button");
+        button.className = "option";
+        button.textContent = letter + ": " + answer;
+        button.dataset.letter = letter;
+
+        button.onclick = () => {
+            getAudioContext();
+            socket.emit("host_answer", {option: letter});
+
+            options.querySelectorAll("button").forEach(b => {
+                b.disabled = true;
+            });
+        };
+
+        options.appendChild(button);
+    });
+});
+
+
+// FIRST TEAM TO BUZZ IN
+
+socket.on("steal_buzz", data => {
+    document.getElementById("result").textContent = data.message;
+});
+
+
+// RESULT AND VISUAL FEEDBACK
+
+socket.on("round_result", data => {
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(button => {
+        const letter = button.dataset.letter;
+
+        // Reveal the correct answer only when a steal is correct,
+        // or when the final steal has been judged.
+        const revealCorrectAnswer =
+            data.is_correct || data.stage === "steal2";
+
+        if (revealCorrectAnswer && letter === data.correct) {
+            button.classList.add("correct");
+        }
+
+        // Mark the selected wrong answer in red
+        if (!data.is_correct && data.chosen && letter === data.chosen) {
+            button.classList.add("wrong");
+        }
+
+        button.disabled = true;
+    });
+
+    document.getElementById("result").textContent = data.message;
+
+    if (data.is_correct) {
+        playCorrectSound();
+        showFireworks();
+    } else if (data.event !== "timeout" || data.stage !== "main") {
+        playWrongSound();
+    }
+});
+
+</script>
 </body>
 </html>

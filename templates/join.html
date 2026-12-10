@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Join Christmas Quiz</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <style>
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 25px 15px;
+        }
+        h1 { color: #f5c542; }
+        input, button {
+            width: 100%;
+            max-width: 360px;
+            padding: 15px;
+            margin: 8px auto;
+            font-size: 17px;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #f5c542;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+        .panel {
+            background: #1e293b;
+            padding: 20px;
+            margin: 18px auto;
+            max-width: 420px;
+            border-radius: 14px;
+        }
+        .category {
+            background: #334155;
+            color: white;
+        }
+        .steal {
+            background: #dc2626;
+            color: white;
+            font-size: 23px;
+        }
+        #message {
+            color: #f5c542;
+            margin: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎄 CHRISTMAS QUIZ 2026</h1>
+
+<div id="joinPanel" class="panel">
+    <h2>Join your team</h2>
+    <input id="teamName" placeholder="Enter your team name" maxlength="25">
+    <button onclick="joinTeam()">JOIN GAME</button>
+</div>
+
+<div id="gamePanel" class="panel" style="display:none">
+    <h2 id="welcome"></h2>
+    <h3 id="status">Waiting for the game to start...</h3>
+    <div id="selection"></div>
+    <div id="message"></div>
+</div>
+
+<script>
+const socket = io();
+let myTeamName = "";
+let selectedCategory = null;
+
+function joinTeam() {
+    const name = document.getElementById("teamName").value.trim();
+    socket.emit("join_team", {name});
+}
+
+socket.on("join_success", data => {
+    myTeamName = data.name;
+    document.getElementById("joinPanel").style.display = "none";
+    document.getElementById("gamePanel").style.display = "block";
+    document.getElementById("welcome").textContent =
+        "Welcome, " + myTeamName + "!";
+});
+
+socket.on("join_error", data => {
+    document.getElementById("message").textContent = data.message;
+});
+
+socket.on("team_message", data => {
+    document.getElementById("message").textContent = data.message;
+});
+
+socket.on("game_state", state => {
+    const status = document.getElementById("status");
+    const selection = document.getElementById("selection");
+    selection.innerHTML = "";
+
+    if (!myTeamName) return;
+
+    if (state.phase === "waiting") {
+        status.textContent = "Waiting for the game to start.";
+        return;
+    }
+
+    if (state.phase === "selecting" && state.active_team === myTeamName) {
+        status.textContent = "IT'S YOUR TURN! Choose a category.";
+        showCategories(state.available);
+        return;
+    }
+
+    if (state.phase === "selecting") {
+        status.textContent = state.active_team + " is choosing a question.";
+        return;
+    }
+
+    if (state.phase === "answering") {
+        status.textContent = state.active_team +
+            " is answering. " + state.time_left + " seconds left.";
+        return;
+    }
+
+    if (state.phase === "steal") {
+        const secondRound = state.steal_round === 2;
+        status.textContent = secondRound
+            ? "FINAL STEAL! " + state.time_left + " seconds left."
+            : "STEAL AVAILABLE! " + state.time_left + " seconds left.";
+
+        const alreadyAttempted =
+            (state.steal_attempted_teams || []).includes(myTeamName);
+
+        if (state.active_team !== myTeamName && !alreadyAttempted) {
+            const button = document.createElement("button");
+            button.className = "steal";
+            button.textContent = secondRound
+                ? "FINAL STEAL — 1/3 POINTS!"
+                : "STEAL THIS QUESTION!";
+            button.onclick = () => socket.emit("steal_question");
+            selection.appendChild(button);
+        } else if (alreadyAttempted) {
+            status.textContent = "Your team has already attempted a steal.";
+        } else {
+            status.textContent = "Other teams can now steal your question.";
+        }
+        return;
+    }
+
+    if (state.phase === "steal_answering") {
+        const secondRound = state.steal_round === 2;
+        status.textContent = state.stealing_team +
+            (secondRound
+                ? " is attempting the FINAL steal. "
+                : " is attempting a steal. ") +
+            state.time_left + " seconds left.";
+        return;
+    }
+
+    if (state.phase === "between_turns") {
+        status.textContent = "Question completed. Waiting for the next turn.";
+        return;
+    }
+
+    if (state.phase === "finished") {
+        status.textContent = "The game is finished!";
+    }
+});
+
+function showCategories(available) {
+    const selection = document.getElementById("selection");
+
+    Object.entries(available).forEach(([category, points]) => {
+        if (points.length === 0) return;
+
+        const button = document.createElement("button");
+        button.className = "category";
+        button.textContent = category;
+        button.onclick = () => showPoints(category, points);
+        selection.appendChild(button);
+    });
+}
+
+function showPoints(category, points) {
+    selectedCategory = category;
+    const selection = document.getElementById("selection");
+    selection.innerHTML = "<h3>" + category + "</h3>";
+
+    points.forEach(value => {
+        const button = document.createElement("button");
+        button.textContent = value + " points";
+        button.onclick = () => {
+            socket.emit("select_question", {
+                category: selectedCategory,
+                points: value
+            });
+            selection.innerHTML = "<p>Question selected. Good luck!</p>";
+        };
+        selection.appendChild(button);
+    });
+}
+</script>
+</body>
+</html>
