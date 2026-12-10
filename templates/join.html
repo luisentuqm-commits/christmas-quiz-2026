@@ -53,6 +53,17 @@
             color: #f5c542;
             margin: 18px;
         }
+        #connectionStatus {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        #joinError {
+            color: #fca5a5;
+            font-weight: bold;
+            min-height: 22px;
+            margin: 10px 0;
+        }
     </style>
 </head>
 <body>
@@ -61,8 +72,10 @@
 
 <div id="joinPanel" class="panel">
     <h2>Join your team</h2>
-    <input id="teamName" placeholder="Enter your team name" maxlength="25">
-    <button onclick="joinTeam()">JOIN GAME</button>
+    <input id="teamName" placeholder="Enter your team name" maxlength="25" autocomplete="off">
+    <p id="connectionStatus">Connecting to game server...</p>
+    <p id="joinError" role="alert"></p>
+    <button id="joinButton" onclick="joinTeam()" disabled>JOIN GAME</button>
 </div>
 
 <div id="gamePanel" class="panel" style="display:none">
@@ -76,13 +89,57 @@
 const socket = io();
 let myTeamName = "";
 let selectedCategory = null;
+let joinPending = false;
+
+const joinButton = document.getElementById("joinButton");
+const connectionStatus = document.getElementById("connectionStatus");
+const joinError = document.getElementById("joinError");
+
+socket.on("connect", () => {
+    connectionStatus.textContent = "Connected to game server.";
+    connectionStatus.style.color = "#4ade80";
+    joinButton.disabled = false;
+});
+
+socket.on("disconnect", () => {
+    connectionStatus.textContent = "Connection lost. Reconnecting...";
+    connectionStatus.style.color = "#fbbf24";
+    joinButton.disabled = true;
+    joinPending = false;
+});
+
+socket.on("connect_error", error => {
+    connectionStatus.textContent = "Could not connect to the game server.";
+    connectionStatus.style.color = "#f87171";
+    joinError.textContent = error.message || "Please refresh this page and try again.";
+    joinButton.disabled = true;
+    joinPending = false;
+});
 
 function joinTeam() {
     const name = document.getElementById("teamName").value.trim();
+    joinError.textContent = "";
+
+    if (!name) {
+        joinError.textContent = "Please enter a team name.";
+        return;
+    }
+
+    if (!socket.connected) {
+        joinError.textContent = "Not connected to the game server yet. Please wait a moment.";
+        return;
+    }
+
+    if (joinPending) return;
+
+    joinPending = true;
+    joinButton.disabled = true;
+    joinButton.textContent = "JOINING...";
     socket.emit("join_team", {name});
 }
 
 socket.on("join_success", data => {
+    joinPending = false;
     myTeamName = data.name;
     document.getElementById("joinPanel").style.display = "none";
     document.getElementById("gamePanel").style.display = "block";
@@ -91,8 +148,12 @@ socket.on("join_success", data => {
 });
 
 socket.on("join_error", data => {
-    document.getElementById("message").textContent = data.message;
+    joinPending = false;
+    joinButton.disabled = !socket.connected;
+    joinButton.textContent = "JOIN GAME";
+    joinError.textContent = data.message || "Could not join the game.";
 });
+
 
 socket.on("team_message", data => {
     document.getElementById("message").textContent = data.message;
