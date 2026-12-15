@@ -9,44 +9,15 @@ app.config["SECRET_KEY"] = "christmas-quiz-2026"
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 MAX_TEAMS = 6
+MAIN_ANSWER_SECONDS = 30
+STEAL_ANSWER_SECONDS = 10
 
-QUESTIONS = {
-    "Science": [
-        {"points": 10, "q": "What is the chemical formula of water?", "options": ["CO2", "H2O", "O2", "NaCl"], "correct": "B"},
-        {"points": 20, "q": "Which planet is known as the Red Planet?", "options": ["Venus", "Jupiter", "Mars", "Mercury"], "correct": "C"},
-        {"points": 30, "q": "What is the chemical symbol for gold?", "options": ["Au", "Ag", "Fe", "Go"], "correct": "A"},
-        {"points": 40, "q": "What is the shape of a DNA molecule commonly called?", "options": ["Single strand", "Triple helix", "Circular loop", "Double helix"], "correct": "D"},
-        {"points": 50, "q": "Approximately how fast does light travel in a vacuum?", "options": ["150,000 km/s", "300,000 km/s", "500,000 km/s", "1,000,000 km/s"], "correct": "B"}
-    ],
-    "Swiss Geography & Culture": [
-        {"points": 10, "q": "What is the federal city of Switzerland?", "options": ["Bern", "Zurich", "Geneva", "Basel"], "correct": "A"},
-        {"points": 20, "q": "How many national languages does Switzerland have?", "options": ["Two", "Three", "Four", "Five"], "correct": "C"},
-        {"points": 30, "q": "Which is the largest lake located entirely within Switzerland?", "options": ["Lake Geneva", "Lake Neuchatel", "Lake Constance", "Lake Maggiore"], "correct": "B"},
-        {"points": 40, "q": "Which famous mountain lies on the Swiss-Italian border?", "options": ["Jungfrau", "Eiger", "Pilatus", "Matterhorn"], "correct": "D"},
-        {"points": 50, "q": "Which major European river flows through Basel and eventually reaches the North Sea?", "options": ["Rhine", "Rhone", "Danube", "Po"], "correct": "A"}
-    ],
-    "Sports": [
-        {"points": 10, "q": "In tennis, what does the term 'love' mean?", "options": ["Advantage", "A tie", "Zero", "Match point"], "correct": "C"},
-        {"points": 20, "q": "How many players from one team are on the field in football (soccer)?", "options": ["Eleven", "Ten", "Nine", "Twelve"], "correct": "A"},
-        {"points": 30, "q": "What is the playing surface traditionally used at Wimbledon?", "options": ["Clay", "Grass", "Hard court", "Carpet"], "correct": "B"},
-        {"points": 40, "q": "What is the official distance of a marathon?", "options": ["40 km", "41.5 km", "43 km", "42.195 km"], "correct": "D"},
-        {"points": 50, "q": "In which year was the first Tour de France held?", "options": ["1903", "1910", "1896", "1924"], "correct": "A"}
-    ],
-    "Food Culture": [
-        {"points": 10, "q": "Sushi is traditionally associated with which country?", "options": ["China", "Japan", "Thailand", "South Korea"], "correct": "B"},
-        {"points": 20, "q": "What is the main ingredient of hummus?", "options": ["Lentils", "White beans", "Chickpeas", "Peas"], "correct": "C"},
-        {"points": 30, "q": "Which cheese-based dish is particularly associated with Switzerland?", "options": ["Raclette", "Paella", "Goulash", "Risotto"], "correct": "A"},
-        {"points": 40, "q": "Paella originated in which country?", "options": ["Italy", "Portugal", "France", "Spain"], "correct": "D"},
-        {"points": 50, "q": "What is the main ingredient used to make traditional miso paste?", "options": ["Rice", "Soybeans", "Barley", "Chickpeas"], "correct": "B"}
-    ],
-    "Pop Culture": [
-        {"points": 10, "q": "Who wrote the Harry Potter book series?", "options": ["J. R. R. Tolkien", "Suzanne Collins", "J. K. Rowling", "Stephen King"], "correct": "C"},
-        {"points": 20, "q": "In which fictional town do The Simpsons live?", "options": ["Quahog", "Springfield", "South Park", "Riverdale"], "correct": "B"},
-        {"points": 30, "q": "What is the name of the coffee shop in Friends?", "options": ["Central Perk", "MacLaren's Pub", "Monk's Cafe", "The Peach Pit"], "correct": "A"},
-        {"points": 40, "q": "Who directed the movie Avatar (2009)?", "options": ["Steven Spielberg", "Peter Jackson", "Ridley Scott", "James Cameron"], "correct": "D"},
-        {"points": 50, "q": "Which band released the song Bohemian Rhapsody?", "options": ["The Beatles", "Queen", "The Rolling Stones", "Pink Floyd"], "correct": "B"}
-    ]
-}
+# Series B: 10 topics x 5 questions = 50 questions.
+# Question wording, individual point values, option order and correct letters
+# are taken from the approved four-option Word document.
+QUESTIONS = {'Welcome to Geneva': [{'points': 20, 'q': 'What shape is the traditional Escalade chocolate in Geneva?', 'options': ['A chocolate bell', 'A chocolate frying pan', 'A chocolate cooking pot', 'A chocolate rolling pin'], 'correct': 'C'}, {'points': 10, 'q': 'What does the Swiss flag look like on land?', 'options': ['A red cross on a white square', 'A white cross on a red triangle', 'A white cross on a blue square', 'A white cross on a red square'], 'correct': 'D'}, {'points': 30, 'q': 'How high does Geneva’s Jet d’Eau reach?', 'options': ['120 metres', '90 metres', '190 metres', '140 metres'], 'correct': 'D'}, {'points': 40, 'q': 'Which Latin name gives Switzerland its internet ending, .ch?', 'options': ['Helvetia Confederata', 'Concordia Helvetica', 'Confoederatio Helvetica', 'Confoederatio Helvetiorum'], 'correct': 'C'}, {'points': 50, 'q': 'How did two Geneva astronomers find the planet 51 Pegasi b in 1995?', 'options': ['They took a photo of the planet', 'They saw shifts in the star’s spectrum', 'They detected reflected sunlight', 'They saw the planet block some starlight'], 'correct': 'B'}], 'Christmas around the world': [{'points': 10, 'q': 'In which city does Christmas fall in summer?', 'options': ['Helsinki', 'Buenos Aires', 'Seoul', 'Auckland'], 'correct': 'B'}, {'points': 30, 'q': 'In Iceland, what do children put on the windowsill for the Yule Lads to fill?', 'options': ['A mitten', 'A shoe', 'A bowl', 'A glove'], 'correct': 'B'}, {'points': 20, 'q': 'Starting on 1 December, which celebration comes first?', 'options': ['Three Kings’ Day in Spain', 'Christmas Eve in Sweden', 'Christmas Eve in Geneva', 'Lucia Day in Sweden'], 'correct': 'D'}, {'points': 40, 'q': 'How many desserts are in a traditional Christmas meal in Provence?', 'options': ['9', '7', '12', '13'], 'correct': 'D'}, {'points': 50, 'q': 'At Christmas in Ukraine, what is a didukh?', 'options': ['A candle made of beeswax', 'A painted egg', 'A bundle of grain stalks', 'A carved wooden figure'], 'correct': 'C'}], 'The sports equipment cupboard': [{'points': 10, 'q': 'Which sport uses stones, brooms and ice?', 'options': ['Speed skating', 'Ice hockey', 'Curling', 'Figure skating'], 'correct': 'C'}, {'points': 20, 'q': 'In rugby union, how many points is a try worth?', 'options': ['5', '3', '7', '6'], 'correct': 'A'}, {'points': 30, 'q': 'In cricket, one bowler takes three wickets in three balls in a row. What is this called?', 'options': ['A century', 'A hat-trick', 'A century', 'A maiden over'], 'correct': 'B'}, {'points': 40, 'q': 'How many feathers are in a standard feathered badminton shuttle?', 'options': ['20', '16', '20', '12'], 'correct': 'B'}, {'points': 50, 'q': 'Hockey is Canada’s national winter sport. What is its national summer sport?', 'options': ['Lacrosse', 'Cricket', 'Baseball', 'Cricket'], 'correct': 'A'}], 'Dinner around the world': [{'points': 10, 'q': 'Which ingredient is the base of classic hummus?', 'options': ['Black beans', 'Chickpeas', 'White beans', 'Lentils'], 'correct': 'B'}, {'points': 20, 'q': 'What do you pour over ice cream to make a classic Italian affogato?', 'options': ['Hot chocolate', 'Orange juice', 'Amaretto', 'Espresso'], 'correct': 'D'}, {'points': 40, 'q': 'Which scale tells you how hot a chilli pepper tastes?', 'options': ['Richter', 'Beaufort', 'Fahrenheit', 'Scoville'], 'correct': 'D'}, {'points': 30, 'q': 'What are risotto, arepas and traditional soba noodles made from, in that order?', 'options': ['Rice, wheat, barley', 'Buckwheat, rice, maize', 'Rice, maize, buckwheat', 'Maize, buckwheat, rice'], 'correct': 'C'}, {'points': 50, 'q': 'Which grain is traditionally used to make injera, a flatbread from Ethiopia and Eritrea?', 'options': ['Sorghum', 'Rye', 'Teff', 'Barley'], 'correct': 'C'}], 'Diplomacy before dessert': [{'points': 20, 'q': 'How many votes does each member country have in the UN General Assembly?', 'options': ['It depends on its population', 'One vote', 'Two votes', 'Two votes per country'], 'correct': 'B'}, {'points': 10, 'q': 'The Swiss Federal Council shares a cake. How many slices does it need for one per member?', 'options': ['9', '5', '7', 'Eight votes'], 'correct': 'C'}, {'points': 30, 'q': 'Which self-governing country was the first to give women the vote in national parliamentary elections, in 1893?', 'options': ['Australia', 'Finland', 'New Zealand', 'Australia'], 'correct': 'C'}, {'points': 50, 'q': 'Ancient Athenians voted to send someone into exile. What did they write the person’s name on?', 'options': ['A clay tablet', 'A strip of cloth', 'A wooden spoon', 'A piece of broken pottery'], 'correct': 'D'}, {'points': 40, 'q': 'Which two Swiss cantons still vote by a show of hands at a cantonal assembly called a Landsgemeinde?', 'options': ['Uri and Glarus', 'Glarus and Appenzell Innerrhoden', 'Uri and Appenzell Innerrhoden', 'Glarus and Appenzell Ausserrhoden'], 'correct': 'B'}], 'Physical chemistry at the party': [{'points': 10, 'q': 'Dry ice turns straight from solid to gas. What is this change called?', 'options': ['Freezing', 'Condensation', 'Sublimation', 'Evaporation'], 'correct': 'C'}, {'points': 20, 'q': 'You take an open pot of water from Geneva to a high mountain hut. What happens to its boiling temperature?', 'options': ['It stays the same', 'It stays the same', 'It goes down', 'It goes up'], 'correct': 'C'}, {'points': 30, 'q': 'Whose gravestone in Vienna shows the formula S = k log W?', 'options': ['Max Planck', 'Josiah Willard Gibbs', 'Ludwig Boltzmann', 'Josiah Willard Gibbs'], 'correct': 'C'}, {'points': 50, 'q': 'These ideal gases are all at 298 K. Which list is in order of root-mean-square speed, slowest first?', 'options': ['Helium, nitrogen, xenon', 'Nitrogen, xenon, helium', 'Helium, xenon, nitrogen', 'Xenon, nitrogen, helium'], 'correct': 'D'}, {'points': 40, 'q': 'In Raman scattering, a molecule gains vibrational energy from a photon. Which line do you see?', 'options': ['A Rayleigh line', 'A Stokes line', 'An anti-Stokes line', 'An anti-Stokes line'], 'correct': 'B'}], 'Lost property at the museum': [{'points': 20, 'q': 'In The Lord of the Rings, where must Frodo take the One Ring to destroy it?', 'options': ['Rapunzel', 'Mount Caradhras', 'The Lonely Mountain', 'Mount Doom'], 'correct': 'D'}, {'points': 10, 'q': 'In which film does Chihiro work in a bathhouse for spirits?', 'options': ['Howl’s Moving Castle', 'Spirited Away', 'My Neighbor Totoro', 'Ponyo'], 'correct': 'B'}, {'points': 30, 'q': 'The keys to the Blue House in Mexico City are missing. Which painter lived there?', 'options': ['Georgia O’Keeffe', 'Frida Kahlo', 'Leonora Carrington', 'Diego Rivera'], 'correct': 'B'}, {'points': 50, 'q': 'Which keyboard instrument makes the bell-like sound in the Dance of the Sugar Plum Fairy?', 'options': ['Harpsichord', 'Celesta', 'A harpsichord', 'Harmonium'], 'correct': 'B'}, {'points': 40, 'q': 'Which novel tells the story of the Buendía family in the town of Macondo?', 'options': ['Chronicle of a Death Foretold', 'The House of the Spirits', 'Love in the Time of Cholera', 'One Hundred Years of Solitude'], 'correct': 'D'}], 'Hard to believe': [{'points': 10, 'q': 'Which Australian animal leaves cube-shaped poo?', 'options': ['A koala', 'Koala', 'Platypus', 'Wombat'], 'correct': 'D'}, {'points': 20, 'q': 'An octopus goes for a heart check. How many hearts does the doctor need to check?', 'options': ['3', '2', '8', '2'], 'correct': 'A'}, {'points': 30, 'q': 'Which wireless technology takes its name from a king called Harald?', 'options': ['Bluetooth', 'Zigbee', 'Wi-Fi', 'NFC'], 'correct': 'A'}, {'points': 50, 'q': 'Which takes longer on Venus, one full spin relative to the stars or one trip around the Sun?', 'options': ['One trip around the Sun', 'One trip around the Sun', 'They take the same time', 'One full spin'], 'correct': 'D'}, {'points': 40, 'q': 'What helps the tiny hairs on a gecko’s toes stick to dry glass?', 'options': ['Van der Waals forces', 'Suction', 'Magnetism', 'Electrostatic induction'], 'correct': 'A'}], 'Words from around the world': [{'points': 20, 'q': 'The Christmas lights flash three short, three long, then three short. Which Morse signal is that?', 'options': ['To ferment', 'SSS', 'OSO', 'SOS'], 'correct': 'D'}, {'points': 10, 'q': 'You fold one sheet of paper into a crane. What is this Japanese art called?', 'options': ['Origami', 'Ikebana', 'Haiku', 'Bonsai'], 'correct': 'A'}, {'points': 30, 'q': 'Which languages do the greetings jambo, bonjour and merhaba come from, in that order?', 'options': ['Swahili, French, Turkish', 'Turkish, French, Swahili', 'French, Swahili, Turkish', 'A tongue'], 'correct': 'A'}, {'points': 40, 'q': 'Which word comes from the Japanese words for “picture” and “character”?', 'options': ['Emoji', 'Manga', 'Anime', 'Karaoke'], 'correct': 'A'}, {'points': 50, 'q': 'Which word did Karel Čapek’s play R.U.R. introduce to the world?', 'options': ['Cyborg', 'Android', 'Robot', 'Cyborg'], 'correct': 'C'}], 'Reviewer 2 corrects the Christmas letter': [{'points': 20, 'q': 'In Home Alone, Kevin’s family flies to ___ for Christmas. Kevin stays in Chicago.', 'options': ['Vienna', 'London', 'Rome', 'Paris'], 'correct': 'D'}, {'points': 10, 'q': 'The Nobel Peace Prize ceremony takes place in ___.', 'options': ['Stockholm', 'The Arctic', 'Copenhagen', 'Oslo'], 'correct': 'D'}, {'points': 30, 'q': 'In Spain on New Year’s Eve, people traditionally eat twelve ___, one with each clock chime.', 'options': ['Olives', 'Grapes', 'Stockholm', 'Almonds'], 'correct': 'B'}, {'points': 40, 'q': 'Switzerland has ___ cantons.', 'options': ['26', '24', '28', '28'], 'correct': 'A'}, {'points': 50, 'q': 'The first Winter Olympics took place in 1924 in ___.', 'options': ['Innsbruck', '1928 in St Moritz', 'St Moritz', 'Chamonix'], 'correct': 'D'}]}
+
+TOTAL_QUESTIONS = sum(len(items) for items in QUESTIONS.values())
 
 teams = []
 used_questions = set()
@@ -59,15 +30,13 @@ active_team = None
 stealing_team = None
 time_left = 0
 timer_id = 0
-steal_round = 0
-steal_attempted_sids = set()
 
 
 def public_state():
     available = {}
-    for category, questions in QUESTIONS.items():
+    for category, items in QUESTIONS.items():
         available[category] = [
-            q["points"] for i, q in enumerate(questions)
+            q["points"] for i, q in enumerate(items)
             if f"{category}:{i}" not in used_questions
         ]
 
@@ -86,10 +55,9 @@ def public_state():
         "available": available,
         "time_left": time_left,
         "turn_number": turn_number,
-        "steal_round": steal_round,
-        "steal_attempted_teams": [
-            t["name"] for t in teams if t["sid"] in steal_attempted_sids
-        ]
+        "steal_used": stealing_team is not None,
+        "total_questions": TOTAL_QUESTIONS,
+        "questions_used": len(used_questions)
     }
 
 
@@ -126,86 +94,38 @@ def start_timer(seconds, expected_phase):
 
         if timer_id == this_timer and phase == expected_phase:
             if expected_phase == "answering":
-                socketio.emit("round_result", {
-                    "message": "TIME'S UP! Other teams can steal.",
-                    "event": "timeout",
-                    "stage": "main"
-                })
                 begin_steal()
-
-            elif expected_phase == "steal":
-                # No team buzzed in during this steal window.
+            elif expected_phase in ("steal", "steal_answering"):
                 finish_question()
-
-            elif expected_phase == "steal_answering":
-                # A team buzzed in but did not give an answer in time.
-                if steal_round == 1:
-                    socketio.emit("round_result", {
-                        "message": f"TIME'S UP! {stealing_team['name']} missed the first steal. One final steal is available.",
-                        "event": "timeout",
-                        "stage": "steal1",
-                        "is_correct": False
-                    })
-                    open_steal_round(2)
-                else:
-                    socketio.emit("round_result", {
-                        "message": f"TIME'S UP! {stealing_team['name']} missed the final steal.",
-                        "event": "timeout",
-                        "stage": "steal2",
-                        "is_correct": False,
-                        "correct": current_question["correct"]
-                    })
-                    finish_question()
 
     socketio.start_background_task(countdown)
 
 
-def open_steal_round(round_number):
-    global phase, stealing_team, steal_round
-
-    steal_round = round_number
-    stealing_team = None
-
-    eligible_teams = [
-        team for team in teams
-        if team["sid"] != active_team["sid"]
-        and team["sid"] not in steal_attempted_sids
-    ]
-
-    if not eligible_teams:
-        finish_question()
-        return
-
-    phase = "steal"
-    broadcast_state()
-    start_timer(10, "steal")
-
-
 def begin_steal():
-    global steal_attempted_sids
-
+    global phase, stealing_team
     if phase != "answering":
         return
 
-    # The active team is excluded separately; only actual steal attempts go here.
-    steal_attempted_sids = set()
-    open_steal_round(1)
+    # Exactly one steal attempt is allowed for each question.
+    phase = "steal"
+    stealing_team = None
+    broadcast_state()
+    start_timer(STEAL_ANSWER_SECONDS, "steal")
 
 
 def finish_question():
     global phase, current_question, active_team, stealing_team
-    global turn_number, time_left, steal_round, steal_attempted_sids
+    global turn_number, time_left, timer_id
 
+    timer_id += 1  # invalidate any timer still running
     phase = "between_turns"
     current_question = None
     active_team = None
     stealing_team = None
     time_left = 0
-    steal_round = 0
-    steal_attempted_sids = set()
     turn_number += 1
 
-    if len(used_questions) >= 25:
+    if len(used_questions) >= TOTAL_QUESTIONS:
         phase = "finished"
     elif not teams:
         phase = "waiting"
@@ -216,7 +136,7 @@ def finish_question():
 def start_next_turn():
     global active_team, phase
 
-    if len(used_questions) >= 25:
+    if len(used_questions) >= TOTAL_QUESTIONS:
         phase = "finished"
         broadcast_state()
         return
@@ -262,27 +182,23 @@ def host_connect():
 
 @socketio.on("join_team")
 def join_team(data):
-    name = data.get("name", "").strip()
+    name = (data.get("name") or "").strip()
 
     if not name:
         emit("join_error", {"message": "Please enter a team name."})
         return
-
     if game_started:
         emit("join_error", {"message": "The game has already started."})
         return
-
     if len(teams) >= MAX_TEAMS:
         emit("join_error", {"message": "The game already has six teams."})
         return
-
     if any(t["name"].lower() == name.lower() for t in teams):
         emit("join_error", {"message": "This team name is already taken."})
         return
 
     team = {"sid": request.sid, "name": name, "score": 0}
     teams.append(team)
-
     emit("join_success", {"name": name})
     broadcast_state()
 
@@ -290,7 +206,6 @@ def join_team(data):
 @socketio.on("host_start")
 def host_start():
     global game_started, turn_number, phase
-
     if request.sid != host_sid:
         return
     if len(teams) < 2 or game_started:
@@ -304,7 +219,7 @@ def host_start():
 
 @socketio.on("select_question")
 def select_question(data):
-    global current_question, phase
+    global current_question, phase, stealing_team
 
     if phase != "selecting" or not active_team:
         return
@@ -314,13 +229,11 @@ def select_question(data):
 
     category = data.get("category")
     points = data.get("points")
-
     if category not in QUESTIONS:
         return
 
     selected = None
     selected_id = None
-
     for i, q in enumerate(QUESTIONS[category]):
         qid = f"{category}:{i}"
         if q["points"] == points and qid not in used_questions:
@@ -335,23 +248,22 @@ def select_question(data):
     used_questions.add(selected_id)
     current_question = dict(selected)
     current_question["category"] = category
+    stealing_team = None
     phase = "answering"
-
     broadcast_state()
     send_host_question()
-    start_timer(20, "answering")
+    start_timer(MAIN_ANSWER_SECONDS, "answering")
 
 
 @socketio.on("host_answer")
 def host_answer(data):
+    global phase
     if request.sid != host_sid or not current_question:
         return
-
     if phase not in ("answering", "steal_answering"):
         return
 
     chosen = data.get("option")
-
     if chosen not in ("A", "B", "C", "D"):
         return
 
@@ -361,112 +273,57 @@ def host_answer(data):
     if phase == "answering":
         if is_correct:
             active_team["score"] += current_question["points"]
-
             socketio.emit("round_result", {
                 "message": f"CORRECT! {active_team['name']} scored {current_question['points']} points!",
-                "chosen": chosen,
-                "correct": correct,
-                "is_correct": True,
-                "stage": "main"
+                "chosen": chosen, "correct": correct,
+                "is_correct": True, "stage": "main"
             })
             finish_question()
-
         else:
             socketio.emit("round_result", {
-                "message": "WRONG ANSWER! Other teams can steal.",
-                "chosen": chosen,
-                "correct": correct,
-                "is_correct": False,
-                "stage": "main"
+                "message": "WRONG ANSWER! One steal opportunity is now open.",
+                "chosen": chosen, "correct": correct,
+                "is_correct": False, "stage": "main"
             })
             begin_steal()
 
     elif phase == "steal_answering":
-        if steal_round == 1:
-            if is_correct:
-                stolen_points = current_question["points"] // 2
-                stealing_team["score"] += stolen_points
+        if is_correct:
+            stolen_points = current_question["points"] // 2
+            stealing_team["score"] += stolen_points
+            message = f"CORRECT STEAL! {stealing_team['name']} scored {stolen_points} points!"
+        else:
+            message = f"WRONG! {stealing_team['name']} did not steal the points."
 
-                socketio.emit("round_result", {
-                    "message": f"CORRECT FIRST STEAL! {stealing_team['name']} scored {stolen_points} points!",
-                    "chosen": chosen,
-                    "correct": correct,
-                    "is_correct": True,
-                    "stage": "steal1"
-                })
-                finish_question()
-
-            else:
-                socketio.emit("round_result", {
-                    "message": f"WRONG! {stealing_team['name']} missed the first steal. One final steal is available to the other teams.",
-                    "chosen": chosen,
-                    "correct": correct,
-                    "is_correct": False,
-                    "stage": "steal1"
-                })
-                open_steal_round(2)
-
-        elif steal_round == 2:
-            if is_correct:
-                stolen_points = current_question["points"] // 3
-                stealing_team["score"] += stolen_points
-
-                socketio.emit("round_result", {
-                    "message": f"CORRECT SECOND STEAL! {stealing_team['name']} scored {stolen_points} points (one third of the original value)!",
-                    "chosen": chosen,
-                    "correct": correct,
-                    "is_correct": True,
-                    "stage": "steal2"
-                })
-
-            else:
-                socketio.emit("round_result", {
-                    "message": f"WRONG! {stealing_team['name']} missed the final steal. The correct answer is now revealed.",
-                    "chosen": chosen,
-                    "correct": correct,
-                    "is_correct": False,
-                    "stage": "steal2"
-                })
-
-            finish_question()
+        socketio.emit("round_result", {
+            "message": message, "chosen": chosen, "correct": correct,
+            "is_correct": is_correct, "stage": "steal"
+        })
+        finish_question()
 
 
 @socketio.on("steal_question")
 def steal_question():
-    global stealing_team, phase, steal_attempted_sids
-
+    global stealing_team, phase
     if phase != "steal" or not active_team:
         return
 
     team = next((t for t in teams if t["sid"] == request.sid), None)
-
-    if not team:
+    if not team or team["sid"] == active_team["sid"]:
         return
 
-    if team["sid"] == active_team["sid"]:
-        emit("team_message", {"message": "Your team cannot steal its own question."})
-        return
-
-    if team["sid"] in steal_attempted_sids:
-        emit("team_message", {"message": "Your team has already attempted a steal for this question."})
-        return
-
+    # First team to buzz in gets the sole steal attempt; all others are locked out.
     if stealing_team is not None:
-        emit("team_message", {"message": "Another team has already buzzed in."})
+        emit("team_message", {"message": "The steal opportunity has already been taken."})
         return
 
     stealing_team = team
-    steal_attempted_sids.add(team["sid"])
     phase = "steal_answering"
-
-    socketio.emit("steal_buzz", {
-        "message": f"{team['name']} is first to steal! They have 10 seconds.",
-        "team": team["name"],
-        "round": steal_round
+    socketio.emit("round_result", {
+        "message": f"{team['name']} is the only team attempting the steal! They have {STEAL_ANSWER_SECONDS} seconds."
     })
-
     broadcast_state()
-    start_timer(10, "steal_answering")
+    start_timer(STEAL_ANSWER_SECONDS, "steal_answering")
 
 
 @socketio.on("host_next_turn")
@@ -478,10 +335,4 @@ def host_next_turn():
 
 if __name__ == "__main__":
     print("Starting Christmas Quiz Server...")
-    socketio.run(
-        app,
-        host="0.0.0.0",
-        port=5000,
-        debug=True,
-        allow_unsafe_werkzeug=True
-    )
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True, allow_unsafe_werkzeug=True)
