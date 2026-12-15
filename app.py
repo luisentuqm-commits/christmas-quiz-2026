@@ -35,10 +35,12 @@ timer_id = 0
 def public_state():
     available = {}
     for category, items in QUESTIONS.items():
-        available[category] = [
+        # Always display the available question values in ascending order,
+        # independently of the order in which questions appear in the Word file.
+        available[category] = sorted(
             q["points"] for i, q in enumerate(items)
             if f"{category}:{i}" not in used_questions
-        ]
+        )
 
     return {
         "teams": [{"name": t["name"], "score": t["score"]} for t in teams],
@@ -223,9 +225,20 @@ def select_question(data):
 
     if phase != "selecting" or not active_team:
         return
-    if request.sid != active_team["sid"]:
+
+    # Resolve the team by its registered name as well as its socket ID.
+    # Socket.IO can assign a new SID after a temporary disconnect/reconnect
+    # (common on mobile browsers and when testing several tabs on one phone).
+    # Rebind the team to the current SID so a stale SID does not block its turn.
+    submitted_team_name = (data.get("team_name") or "").strip()
+    requesting_team = next(
+        (t for t in teams if t["name"].casefold() == submitted_team_name.casefold()),
+        None
+    )
+    if requesting_team is None or requesting_team["name"] != active_team["name"]:
         emit("team_message", {"message": "It is not your team's turn."})
         return
+    requesting_team["sid"] = request.sid
 
     category = data.get("category")
     points = data.get("points")
@@ -251,6 +264,8 @@ def select_question(data):
     stealing_team = None
     phase = "answering"
     broadcast_state()
+    # The main countdown starts only after the selected question is sent
+    # to the host display; choosing a category/question does not consume time.
     send_host_question()
     start_timer(MAIN_ANSWER_SECONDS, "answering")
 
