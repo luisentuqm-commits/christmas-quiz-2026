@@ -1,4 +1,3 @@
-How many feathers are in a standard feathered badminton from flask import Flask, render_template, request
 from flask_socketio import SocketIO, emit
 import qrcode
 import io
