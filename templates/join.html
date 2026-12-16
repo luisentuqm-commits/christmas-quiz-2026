@@ -142,7 +142,11 @@ socket.on("game_state", state => {
             button.textContent = secondRound
                 ? "FINAL STEAL — 1/3 POINTS!"
                 : "STEAL THIS QUESTION!";
-            button.onclick = () => socket.emit("steal_question");
+            button.onclick = () => {
+                button.disabled = true;
+                button.textContent = "BUZZING IN...";
+                socket.emit("steal_question", {team_name: myTeamName});
+            };
             selection.appendChild(button);
         } else if (alreadyAttempted) {
             status.textContent = "Your team has already attempted a steal.";

@@ -323,20 +323,36 @@ def host_answer(data):
 
 
 @socketio.on("steal_question")
-def steal_question():
+def steal_question(data=None):
     global stealing_team, phase
+
     if phase != "steal" or not active_team:
+        emit("team_message", {"message": "There is no steal opportunity right now."})
         return
 
-    team = next((t for t in teams if t["sid"] == request.sid), None)
-    if not team or team["sid"] == active_team["sid"]:
+    # Do not rely only on Socket.IO SID: mobile browsers can reconnect and
+    # receive a new SID while the team is still using the same page.
+    submitted_team_name = ((data or {}).get("team_name") or "").strip()
+    team = next(
+        (t for t in teams if t["name"].casefold() == submitted_team_name.casefold()),
+        None
+    )
+
+    if team is None:
+        emit("team_message", {"message": "Your team could not be identified. Please rejoin the game."})
         return
 
-    # First team to buzz in gets the sole steal attempt; all others are locked out.
+    if team["name"] == active_team["name"]:
+        emit("team_message", {"message": "Your team cannot steal its own question."})
+        return
+
+    # The first valid team to buzz in gets the sole steal attempt.
     if stealing_team is not None:
         emit("team_message", {"message": "The steal opportunity has already been taken."})
         return
 
+    # Rebind the team to this live connection (important for mobile reconnects).
+    team["sid"] = request.sid
     stealing_team = team
     phase = "steal_answering"
     socketio.emit("round_result", {

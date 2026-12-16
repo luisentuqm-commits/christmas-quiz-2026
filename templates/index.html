@@ -226,6 +226,95 @@ button {
         font-size: 23px;
     }
 }
+
+/* Compact single-screen host layout */
+body { padding: 10px 18px; min-height: 100vh; }
+h1 { font-size: clamp(25px, 2.2vw, 38px); margin: 2px 0 8px; }
+.status-row {
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 22px; max-width: 1400px; margin: 0 auto 8px;
+    min-height: 54px;
+}
+#timer {
+    order: 0; flex: 0 0 auto; margin: 0; padding: 4px 14px;
+    border: 2px solid #f5c542; border-radius: 10px;
+    font-size: clamp(25px, 2.2vw, 36px); line-height: 1.1;
+    min-width: 105px; text-align: center;
+}
+#status {
+    order: 1; flex: 1; text-align: left;
+    font-size: clamp(19px, 1.8vw, 28px); margin: 0;
+}
+#qrPanel { max-width: 520px; }
+#questionPanel {
+    width: min(1400px, 96vw); max-width: none;
+    box-sizing: border-box; padding: clamp(10px, 1.3vw, 18px);
+    margin: 6px auto 8px;
+}
+#questionCategory { font-size: clamp(16px, 1.3vw, 21px); margin: 0; }
+#questionPoints { font-size: clamp(14px, 1.1vw, 18px); margin: 3px 0; }
+#questionText {
+    font-size: clamp(21px, 2vw, 30px);
+    line-height: 1.15; margin: 8px auto 12px; max-width: 1250px;
+}
+.options { gap: 9px; }
+.option {
+    min-height: 54px; padding: 10px 14px;
+    font-size: clamp(16px, 1.45vw, 21px);
+}
+#questionPanel > p { margin: 7px 0 0; font-size: 14px; }
+#result { font-size: clamp(16px, 1.4vw, 21px); min-height: 22px; margin: 4px 0; }
+#teamsHeading { margin: 7px 0 5px; font-size: clamp(16px, 1.3vw, 21px); }
+.teams {
+    width: min(1400px, 96vw); max-width: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin: 0 auto 6px;
+}
+.team {
+    padding: 7px 12px; font-size: 16px;
+    text-align: left; border-left: 5px solid var(--team-color, #64748b);
+    display: grid; grid-template-columns: minmax(80px, 1fr) auto;
+    align-items: center; column-gap: 12px; row-gap: 5px;
+}
+.team-name { font-weight: 700; overflow-wrap: anywhere; }
+.points { color: white; font-size: 17px; white-space: nowrap; }
+.score-track {
+    grid-column: 1 / -1; height: 10px; background: #0f172a;
+    border-radius: 99px; overflow: hidden;
+}
+.score-fill {
+    height: 100%; width: 0; border-radius: 99px;
+    background: var(--team-color, #f5c542);
+    transition: width .35s ease;
+}
+#nextButton { margin: 4px auto; padding: 10px 18px; }
+body.game-running {
+    height: 100vh; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column;
+}
+body.game-running #teamsHeading { flex: 0 0 auto; }
+body.game-running #teamsContainer { flex: 0 0 auto; }
+body.game-running #questionPanel { flex: 0 0 auto; }
+@media (max-height: 800px) {
+    body { padding-top: 5px; }
+    h1 { font-size: 25px; margin-bottom: 3px; }
+    .status-row { min-height: 42px; margin-bottom: 3px; }
+    #questionPanel { padding: 8px 12px; margin: 3px auto; }
+    #questionText { margin: 5px auto 8px; font-size: clamp(18px, 1.7vw, 25px); }
+    .option { min-height: 44px; padding: 7px 10px; }
+    .team { padding: 5px 9px; row-gap: 3px; }
+    .score-track { height: 7px; }
+    #teamsHeading { margin: 3px 0; }
+}
+@media (max-width: 700px) {
+    .teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .options { grid-template-columns: 1fr; }
+    .status-row { gap: 10px; }
+    #timer { min-width: 76px; font-size: 23px; }
+    #status { font-size: 18px; }
+    body.game-running { height: auto; min-height: 100vh; overflow-y: auto; }
+}
+
 </style>
 </head>
 
@@ -235,38 +324,29 @@ button {
 
 <h1>🎄 CHRISTMAS QUIZ 2026 🎄</h1>
 
-<div class="top">
-
-    <div class="panel" id="qrPanel">
-        <h2>SCAN TO JOIN</h2>
-        <img id="qrCode" alt="QR code">
-        <p id="joinUrl"></p>
-    </div>
-
-    <div class="panel">
-        <h2 id="status">Waiting for teams...</h2>
-        <button id="startButton" onclick="startGame()">START GAME</button>
-        <p id="timer"></p>
-        <p id="result"></p>
-    </div>
-
+<div class="status-row">
+    <p id="timer"></p>
+    <h2 id="status">Waiting for teams...</h2>
 </div>
 
-<h2>TEAM SCOREBOARD</h2>
-<div class="teams" id="teamsContainer"></div>
+<div class="panel" id="qrPanel">
+    <h2>SCAN TO JOIN</h2>
+    <img id="qrCode" alt="QR code">
+    <p id="joinUrl"></p>
+    <button id="startButton" onclick="startGame()">START GAME</button>
+</div>
 
 <div class="panel" id="questionPanel" style="display:none">
-
     <h2 id="questionCategory"></h2>
     <h3 id="questionPoints"></h3>
-
     <p id="questionText"></p>
-
     <div class="options" id="options"></div>
-
     <p>Click the option selected by the team answering aloud.</p>
-
+    <p id="result"></p>
 </div>
+
+<h2 id="teamsHeading">TEAM SCOREBOARD</h2>
+<div class="teams" id="teamsContainer"></div>
 
 <button id="nextButton" onclick="nextTurn()" style="display:none">
     NEXT TEAM'S TURN
@@ -417,25 +497,41 @@ socket.on("game_state", state => {
     // SCOREBOARD
     container.innerHTML = "";
 
-    state.teams.forEach(team => {
+    const palette = ["#38bdf8", "#f97316", "#a78bfa", "#4ade80", "#fb7185", "#facc15"];
+    const highestScore = Math.max(1, ...state.teams.map(team => Number(team.score) || 0));
+
+    state.teams.forEach((team, index) => {
         const card = document.createElement("div");
         card.className = "team";
+        const teamColor = palette[index % palette.length];
+        card.style.setProperty("--team-color", teamColor);
 
         if (team.name === state.active_team) {
             card.classList.add("active");
         }
 
         const name = document.createElement("div");
+        name.className = "team-name";
         name.textContent = team.name;
 
         const points = document.createElement("div");
         points.className = "points";
         points.textContent = team.score + " pts";
 
+        const track = document.createElement("div");
+        track.className = "score-track";
+        const fill = document.createElement("div");
+        fill.className = "score-fill";
+        fill.style.width = Math.max(0, (Number(team.score) || 0) / highestScore * 100) + "%";
+        track.appendChild(fill);
+
         card.appendChild(name);
         card.appendChild(points);
+        card.appendChild(track);
         container.appendChild(card);
     });
+
+    document.body.classList.toggle("game-running", state.game_started);
 
     // STATUS
     if (state.phase === "waiting") {
