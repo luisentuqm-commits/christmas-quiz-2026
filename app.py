@@ -20,6 +20,7 @@ QUESTIONS = {'Welcome to Geneva': [{'points': 20, 'q': 'What shape is the tradit
 TOTAL_QUESTIONS = sum(len(items) for items in QUESTIONS.values())
 
 teams = []
+last_join_message = None
 used_questions = set()
 turn_number = 0
 game_started = False
@@ -44,6 +45,7 @@ def public_state():
 
     return {
         "teams": [{"name": t["name"], "score": t["score"]} for t in teams],
+        "last_join_message": last_join_message,
         "phase": phase,
         "game_started": game_started,
         "active_team": active_team["name"] if active_team else None,
@@ -184,6 +186,7 @@ def host_connect():
 
 @socketio.on("join_team")
 def join_team(data):
+    global last_join_message
     name = (data.get("name") or "").strip()
 
     if not name:
@@ -199,8 +202,10 @@ def join_team(data):
         emit("join_error", {"message": "This team name is already taken."})
         return
 
+    team_number = len(teams) + 1
     team = {"sid": request.sid, "name": name, "score": 0}
     teams.append(team)
+    last_join_message = f"{name} (Team {team_number}) has joined!"
     emit("join_success", {"name": name})
     broadcast_state()
 

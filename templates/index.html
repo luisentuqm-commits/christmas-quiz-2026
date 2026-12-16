@@ -21,9 +21,8 @@ body {
 
 h1 {
     color: #f5c542;
-    font-size: clamp(38px, 3.4vw, 62px);
+    font-size: clamp(36px, 3vw, 54px);
     margin: 8px 0 18px;
-    letter-spacing: 1px;
 }
 
 .top {
@@ -70,107 +69,29 @@ h1 {
     font-size: 20px;
 }
 
-#questionPanel {
-    position: relative;
-    max-width: 1250px;
-    padding: clamp(22px, 2.5vw, 38px);
-    margin: 18px auto;
-}
-
-.question-topline {
-    position: absolute;
-    top: 18px;
-    right: 22px;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-}
-
-#timer {
-    color: #f5c542;
-    font-size: clamp(30px, 2.6vw, 44px);
-    font-weight: 800;
-    background: #101827;
+.team.active {
     border: 2px solid #f5c542;
-    border-radius: 12px;
-    padding: 8px 18px;
-    min-width: 125px;
-    box-sizing: border-box;
 }
 
-#questionText {
-    font-size: clamp(30px, 3vw, 46px);
-    line-height: 1.2;
-    font-weight: 800;
-    margin: 62px auto 18px;
-    max-width: 1120px;
+.points {
+    color: #f5c542;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+#questionPanel {
+    max-width: 950px;
+    padding: 28px;
 }
 
 #questionCategory {
     color: #f5c542;
-    font-size: clamp(20px, 1.8vw, 28px);
-    margin: 4px 0;
+    font-size: 24px;
 }
 
-#questionPoints {
-    font-size: 20px;
-    margin: 6px 0 14px;
-}
-
-#questionPanel .options {
-    margin-bottom: 30px;
-}
-
-#questionPanel .teams {
-    max-width: none;
-    margin: 22px 0 4px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.team {
-    --team-color: #94a3b8;
-    background: #263449;
-    border: 2px solid var(--team-color);
-    border-radius: 12px;
-    padding: 12px 14px;
-    text-align: left;
-    min-width: 0;
-}
-
-.team.active {
-    box-shadow: 0 0 0 2px var(--team-color), 0 0 18px color-mix(in srgb, var(--team-color) 45%, transparent);
-}
-
-.team-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 9px;
-    font-size: clamp(16px, 1.4vw, 21px);
-    font-weight: 800;
-}
-
-.team-score {
-    color: white;
-    white-space: nowrap;
-    font-size: clamp(17px, 1.5vw, 22px);
-}
-
-.score-track {
-    width: 100%;
-    height: 14px;
-    border-radius: 20px;
-    overflow: hidden;
-    background: #101827;
-}
-
-.score-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: inherit;
-    background: var(--team-color);
-    transition: width 0.5s ease;
+#questionText {
+    font-size: 30px;
+    margin: 25px 0;
 }
 
 .options {
@@ -240,6 +161,12 @@ button {
     margin-bottom: 4px;
 }
 
+#timer {
+    color: #f5c542;
+    font-size: clamp(32px, 2.8vw, 46px);
+    font-weight: bold;
+}
+
 #result {
     font-size: 24px;
     font-weight: bold;
@@ -287,8 +214,8 @@ button {
         font-size: 30px;
     }
 
-    .teams, #questionPanel .teams {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .teams {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .options {
@@ -297,22 +224,6 @@ button {
 
     #questionText {
         font-size: 23px;
-        margin-top: 62px;
-    }
-
-    .question-topline {
-        top: 12px;
-        right: 12px;
-    }
-
-    #timer {
-        font-size: 25px;
-        min-width: 95px;
-        padding: 6px 10px;
-    }
-
-    #questionPanel .teams {
-        grid-template-columns: 1fr;
     }
 }
 </style>
@@ -322,7 +233,7 @@ button {
 
 <div id="fireworks"></div>
 
-<h1>🎄 WELCOME TO THE CHRISTMAS QUIZ 🎄</h1>
+<h1>🎄 CHRISTMAS QUIZ 2026 🎄</h1>
 
 <div class="top">
 
@@ -335,25 +246,26 @@ button {
     <div class="panel">
         <h2 id="status">Waiting for teams...</h2>
         <button id="startButton" onclick="startGame()">START GAME</button>
+        <p id="timer"></p>
         <p id="result"></p>
     </div>
 
 </div>
 
-<div class="panel" id="questionPanel" style="display:none">
-    <div class="question-topline">
-        <div id="timer" aria-live="polite"></div>
-    </div>
+<h2>TEAM SCOREBOARD</h2>
+<div class="teams" id="teamsContainer"></div>
 
-    <p id="questionText"></p>
+<div class="panel" id="questionPanel" style="display:none">
+
     <h2 id="questionCategory"></h2>
     <h3 id="questionPoints"></h3>
 
+    <p id="questionText"></p>
+
     <div class="options" id="options"></div>
+
     <p>Click the option selected by the team answering aloud.</p>
 
-    <h2>TEAM SCOREBOARD</h2>
-    <div class="teams" id="teamsContainer"></div>
 </div>
 
 <button id="nextButton" onclick="nextTurn()" style="display:none">
@@ -502,47 +414,32 @@ socket.on("game_state", state => {
     // Hide QR automatically once the game starts
     qrPanel.style.display = state.game_started ? "none" : "block";
 
-    // SCOREBOARD: a distinct color and progress bar for each team.
+    // SCOREBOARD
     container.innerHTML = "";
-    const teamColors = ["#38bdf8", "#fb7185", "#4ade80", "#c084fc", "#fbbf24", "#fb923c"];
-    const highestScore = Math.max(1, ...state.teams.map(team => Number(team.score) || 0));
 
-    state.teams.forEach((team, index) => {
-        const color = teamColors[index % teamColors.length];
+    state.teams.forEach(team => {
         const card = document.createElement("div");
         card.className = "team";
-        card.style.setProperty("--team-color", color);
 
-        if (team.name === state.active_team) card.classList.add("active");
+        if (team.name === state.active_team) {
+            card.classList.add("active");
+        }
 
-        const heading = document.createElement("div");
-        heading.className = "team-heading";
-
-        const name = document.createElement("span");
+        const name = document.createElement("div");
         name.textContent = team.name;
 
-        const points = document.createElement("span");
-        points.className = "team-score";
-        points.textContent = (Number(team.score) || 0) + " pts";
+        const points = document.createElement("div");
+        points.className = "points";
+        points.textContent = team.score + " pts";
 
-        heading.appendChild(name);
-        heading.appendChild(points);
-
-        const track = document.createElement("div");
-        track.className = "score-track";
-        const fill = document.createElement("div");
-        fill.className = "score-fill";
-        fill.style.width = `${Math.max(0, (Number(team.score) || 0) / highestScore * 100)}%`;
-        track.appendChild(fill);
-
-        card.appendChild(heading);
-        card.appendChild(track);
+        card.appendChild(name);
+        card.appendChild(points);
         container.appendChild(card);
     });
 
     // STATUS
     if (state.phase === "waiting") {
-        status.textContent = "Waiting for teams...";
+        status.textContent = state.last_join_message || "Waiting for teams...";
     }
 
     if (state.phase === "selecting") {
@@ -586,7 +483,7 @@ socket.on("game_state", state => {
     }
 
     document.getElementById("timer").textContent =
-        state.time_left > 0 ? state.time_left + " s" : "";
+        state.time_left > 0 ? state.time_left + " seconds" : "";
 });
 
 // SHOW QUESTION
