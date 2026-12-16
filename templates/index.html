@@ -254,13 +254,13 @@ h1 { font-size: clamp(25px, 2.2vw, 38px); margin: 2px 0 8px; }
 #questionCategory { font-size: clamp(16px, 1.3vw, 21px); margin: 0; }
 #questionPoints { font-size: clamp(14px, 1.1vw, 18px); margin: 3px 0; }
 #questionText {
-    font-size: clamp(21px, 2vw, 30px);
+    font-size: clamp(28px, 2.7vw, 40px);
     line-height: 1.15; margin: 8px auto 12px; max-width: 1250px;
 }
 .options { gap: 9px; }
 .option {
     min-height: 54px; padding: 10px 14px;
-    font-size: clamp(16px, 1.45vw, 21px);
+    font-size: clamp(20px, 1.9vw, 27px);
 }
 #questionPanel > p { margin: 7px 0 0; font-size: 14px; }
 #result { font-size: clamp(16px, 1.4vw, 21px); min-height: 22px; margin: 4px 0; }
@@ -276,8 +276,8 @@ h1 { font-size: clamp(25px, 2.2vw, 38px); margin: 2px 0 8px; }
     display: grid; grid-template-columns: minmax(80px, 1fr) auto;
     align-items: center; column-gap: 12px; row-gap: 5px;
 }
-.team-name { font-weight: 700; overflow-wrap: anywhere; }
-.points { color: white; font-size: 17px; white-space: nowrap; }
+.team-name { font-weight: 700; overflow-wrap: anywhere; font-size: clamp(17px, 1.45vw, 21px); }
+.points { color: white; font-size: clamp(20px, 1.7vw, 25px); white-space: nowrap; font-weight: 800; }
 .score-track {
     grid-column: 1 / -1; height: 10px; background: #0f172a;
     border-radius: 99px; overflow: hidden;
@@ -300,9 +300,9 @@ body.game-running #questionPanel { flex: 0 0 auto; }
     h1 { font-size: 25px; margin-bottom: 3px; }
     .status-row { min-height: 42px; margin-bottom: 3px; }
     #questionPanel { padding: 8px 12px; margin: 3px auto; }
-    #questionText { margin: 5px auto 8px; font-size: clamp(18px, 1.7vw, 25px); }
-    .option { min-height: 44px; padding: 7px 10px; }
-    .team { padding: 5px 9px; row-gap: 3px; }
+    #questionText { margin: 5px auto 8px; font-size: clamp(25px, 2.2vw, 32px); }
+    .option { min-height: 44px; padding: 7px 10px; font-size: clamp(19px, 1.7vw, 24px); }
+    .team { padding: 5px 9px; row-gap: 3px; } .team-name { font-size: clamp(16px, 1.3vw, 19px); } .points { font-size: clamp(19px, 1.5vw, 22px); }
     .score-track { height: 7px; }
     #teamsHeading { margin: 3px 0; }
 }
