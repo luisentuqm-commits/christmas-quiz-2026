@@ -196,6 +196,7 @@ function showPoints(category, points) {
         button.textContent = value + " points";
         button.onclick = () => {
             socket.emit("select_question", {
+                team_name: myTeamName,
                 category: selectedCategory,
                 points: value
             });
